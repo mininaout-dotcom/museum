@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archaeological Museum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --color-bg: #fd4539;
+  --color-surface: #fd4539;
+  --color-text: #0A0A0A;
+  --font-display: 'Helvetica Now Display', 'HelveticaNow-Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Helvetica Now Display', 'HelveticaNow-Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --border: 1px solid #0A0A0A;
+  --nav-height: 120px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    opacity: 0.03;
+  }
+}
+
+/* ==================== NAV BAR ==================== */
+.nav-bar {
+  height: var(--nav-height);
+  border-bottom: var(--border);
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  position: relative;
+  z-index: 100;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+
+.nav-card {
+  min-width: calc(100vw / 6);
+  max-width: calc(100vw / 6);
+  height: 100%;
+  border-right: var(--border);
+  background: var(--color-bg);
+  cursor: pointer;
+  position: relative;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+  flex-shrink: 0;
+  overflow: hidden;
+  will-change: transform, background;
+}
+.nav-card:first-child { border-left: var(--border); }
+
+.nav-card:hover {
+  background: var(--color-bg);
+}
+.nav-card .card-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.12px;
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.nav-card .card-subtitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--color-text);
+  opacity: 0;
+  max-height: 0;
+  max-width: 75%;
+  overflow: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, max-height 0.3s ease, transform 0.3s ease;
+}
+
+.nav-card:hover .card-subtitle,
+.nav-card.active .card-subtitle {
+  opacity: 1;
+  max-height: 60px;
+  transform: translateY(0);
+}
+
+.nav-card .card-explore {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 10px;
+  text-decoration: underline;
+  text-transform: capitalize;
+  color: var(--color-text);
+  margin-top: auto;
+  display: inline-block;
+  transition: margin-top 0.3s ease;
+}
+
+.nav-card .card-thumb {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.1);
+  opacity: 0;
+  transform: translateX(0) scale(1);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.nav-card:hover .card-thumb,
+.nav-card.active .card-thumb {
+  opacity: 1;
+  transform: translateX(2px) scale(1.05);
+}
+
+/* FIX #3: Only .active gets white bg — hover keeps red bg but reveals subtitle + thumb */
+.nav-card.active {
+  background: var(--color-bg);
+}
+.nav-card:hover .card-subtitle, .nav-card.active .card-subtitle {
+  opacity: 1;
+  max-height: 60px;
+}
+.nav-card:hover .card-thumb, .nav-card.active .card-thumb {
+  opacity: 1;
+}
+
+.card-bottom-border {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-text);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transform-origin: left center;
+  transition: opacity 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.nav-card:hover .card-bottom-border,
+.nav-card.active .card-bottom-border {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* ==================== MAIN CONTENT ==================== */
+.main-content {
+  display: flex;
+  height: calc(100vh - var(--nav-height));
+  position: relative;
+}
+
+/* LEFT COLUMN */
+.left-col {
+  width: 57.1%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.left-col-inner {
+  flex: 1;
+  position: relative;
+  padding: 14px 20px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+.left-image-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  flex: 1;
+  margin-top: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.left-image-stack {
+  position: relative;
+  width: 90%;
+  height: 360px;
+  flex-shrink: 0;
+}
+
+.left-image-stack img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(100%) contrast(1.1);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  will-change: opacity, transform;
+}
+.left-image-stack img.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.left-quote-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  padding: 24px;
+  text-align: center;
+}
+.left-quote-slide.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+.left-quote-slide .quote-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(100%);
+  margin-bottom: 16px;
+  position: static;
+  opacity: 1;
+}
+.quote-text {
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.quote-author {
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.left-caption {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* FIX #6: Quote section completely hidden — never shown */
+.left-quote-section {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+  .nav-card,
+  .nav-card .card-subtitle,
+  .nav-card .card-thumb,
+  .article-panel,
+  .left-image-stack img,
+  .left-quote-slide {
+    transition: none !important;
+  }
+  .nav-card:hover {
+    transform: none !important;
+  }
+}
+
+/* RIGHT COLUMN */
+.right-col {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-left: var(--border);
+}
+
+/* FIX #2: Menu icon — two strokes, top-right of right column */
+.menu-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.menu-icon span {
+  display: block;
+  width: 34px;
+  height: 4px;
+  background: var(--color-text);
+}
+
+/* Article panels */
+.article-panel {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  background: var(--color-bg);
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(0);
+  opacity: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.3) transparent;
+  padding: 6px 12px 10px;
+  will-change: transform, opacity;
+}
+.article-panel.active-panel {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.article-panel.under-panel {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+}
+.article-panel::-webkit-scrollbar { width: 6px; }
+.article-panel::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.3); }
+
+/* FIX #4: Smaller headline and lead */
+.article-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 3.8vw, 52px);
+  line-height: 1.0;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+}
+
+.article-lead {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(16px, 1.5vw, 22px);
+  line-height: 1.25;
+  margin-bottom: 18px;
+  max-width: 704px;
+}
+
+/* FIX #5 + #8: Half-width body paragraphs with font-weight 400 */
+.article-body-section {
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.article-body-section {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  margin-bottom: 4px;
+}
+
+.article-body-section .text-col {
+  flex: 0 0 50%;
+  max-width: 50%;
+}
+
+.article-body-section .text-col p {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: justify;
+  margin-bottom: 14px;
+}
+
+/* Fig 2 image */
+.article-fig2 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.article-fig2 img {
+  display: block;
+  width: auto;
+  height: 105px;
+  max-width: 250px;
+  object-fit: contain;
+  filter: grayscale(100%) contrast(1.1);
+}
+
+.article-fig2 .fig-caption {
+  display: block;
+  text-align: center;
+  width: 100%;
+  max-width: 250px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Full-width bold paragraph */
+.article-body-full {
+  margin-bottom: 4px;
+}
+
+.article-body-full p {
+  font-family: var(--font-display);
+  font-weight: 1000;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 30px;
+  max-width: 100%;
+  text-indent: 50%;
+}
+
+/* Remaining half-width paragraphs */
+.article-body-remaining p {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: justify;
+  margin-bottom: 14px;
+  max-width: 50%;
+}
+
+/* Remaining half-width paragraphs */
+.article-body-remaining p {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: justify;
+  margin-bottom: 14px;
+  max-width: 50%;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+<!-- NAV BAR -->
+<div class="nav-bar" id="navBar"></div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <!-- LEFT COLUMN -->
+  <div class="left-col">
+    <div class="left-col-inner">
+      <!-- Museum logo -->
+      <div class="logo">
+        <svg width="26" height="29" viewBox="0 0 31 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 10.0669H5.44275V35H0V10.0669Z" fill="black"/>
+          <path d="M12.7786 10.0669H18.2214V35H12.7786V10.0669Z" fill="black"/>
+          <path d="M25.5573 10.0669H31V35H25.5573V10.0669Z" fill="black"/>
+          <path d="M31 10.0669H25.5573C25.1249 6.95896 22.3691 4.56522 19.1088 4.56522C15.8485 4.56522 13.211 6.95896 12.7786 10.0669H5.44275V0H31V10.0669Z" fill="black"/>
+        </svg>
+      </div>
+      <!-- Menu icon moved to left column -->
+      <div class="menu-icon" aria-label="Menu">
+        <span></span><span></span>
+      </div>
+      <div class="left-image-container" id="leftImageContainer">
+        <div class="left-image-stack" id="leftImageStack"></div>
+        <div class="left-caption" id="leftCaption"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col" id="rightCol">
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const articles = [
+  {
+    id: 'a1',
+    title: 'TREE POLLEN TRAPPED IN ANCIENT DUST',
+    subtitle: 'Fragments pulled from cooled ashhint at lost fires, meals, and hands.',
+    lead: 'Pollen does not decay easily. Locked in layers of silt and clay, it outlasts the trees that produced it, the seasons that carried it, and the people who walked beneath the canopy.',
+    body: [
+      'The study of ancient pollen — palynology — begins with a simple observation: plants release enormous quantities of pollen into the air, and a fraction of it settles into waterlogged or anaerobic deposits where it can survive for thousands of years. Each grain carries the signature of its parent species, identifiable under magnification by the pattern of ridges, pores, and surface textures unique to that plant.',
+      'When archaeologists extract a column of sediment from a bog, lake bed, or buried ditch, they can read it like a calendar of changing vegetation. At the base, perhaps, oak and elm dominate — a dense, closed canopy forest. Higher up, the proportions shift: grass pollen increases, cereal grains appear, and the arboreal signal weakens. The forest is being cleared. People are farming.',
+      'This transition — from woodland to open ground — is one of the most important stories pollen can tell. It marks the moment when a community began to reshape its environment deliberately, felling trees, burning undergrowth, and planting crops in the space left behind. The change is rarely abrupt; it unfolds over generations, visible in the pollen record as a gradual shift in ratios rather than a sudden break.',
+      'Not all pollen travels far. Heavy grains from insect-pollinated species — lime, for example — fall close to the parent tree and indicate its immediate presence. Wind-pollinated species like birch and hazel cast their pollen widely, creating a background signal that represents the regional vegetation rather than any single spot. Distinguishing local from regional pollen is one of the key challenges of the discipline.',
+      'In some contexts, pollen is found not in natural sediment but in human-made deposits: the fills of ditches, the floors of houses, the interiors of storage vessels. Here it provides a different kind of evidence — not of the landscape at large but of what people brought inside, stored, processed, or ate. Cereal pollen in a pit suggests grain storage; meadow flowers in a floor layer may indicate the use of cut vegetation as bedding or insulation.',
+      'The laboratory work is painstaking. Samples are treated with acids and alkalis to dissolve everything except the pollen grains themselves, which are then mounted on slides and counted under a microscope at high magnification. A single sample may contain hundreds of identifiable grains, each one recorded by species, condition, and abundance.'
+    ],
+    figCaption: '(Fig. 2.) Pollen grains under electron microscopy',
+    leftCaption: '(Fig. 1.) Sediment core sample from ancient lakebed'
+  },
+  {
+    id: 'a2',
+    title: 'ARTEFACT IN THE ASHES',
+    subtitle: 'Short story of a clay pot revealing ancient household routines and meals.',
+    lead: 'Pottery was not only a craft of specialists; in many households, knowing how to shape and fire a simple vessel was considered a basic, essential competence.',
+    body: [
+      'Among the fragments from the pit lay the artefact that would later travel to the museum: a small, almost complete pot. Its rim was chipped, its base cracked, and its surface marked by long burial. Yet it still held enough of its original shape to suggest how it once sat beside a hearth. Traces of soot clung to its outer wall, while the interior preserved tiny grains of charred plant remains (fig. 1)',
+      'In the field, the object was treated not as a treasure but as part of a context. It was photographed where it lay, drawn on a plan, and given a number that linked it to the layer, the pit, and the other finds around it. Only with this information can archaeologists begin to understand what the artefact meant. Separated from its context, it would be just an old pot; within it, the vessel becomes a clue to daily life (fig. 2)',
+      'Back in the laboratory, specialists examined the clay and the temper that had been mixed into it. They identified minerals that match local riverbank deposits, suggesting that the pot was made nearby rather than traded from afar. Microscopic study of the surface revealed faint parallel lines where a smoothing tool had passed over the wet clay. Even the imperfections — a small air bubble, a slight collapse on one side — speak of a human maker learning, practicing, and accepting a less-than-perfect result.',
+      'Back in the laboratory, specialists examined the clay and the temper that had been mixed into it. They identified minerals that match local riverbank deposits, suggesting that the pot was made nearby rather than traded from afar. Microscopic study of the surface revealed faint parallel lines where a smoothing tool had passed over the wet clay. Even the imperfections — a small air bubble, a slight collapse.',
+      'The pot was not alone in the pit. Around it lay fragments of other vessels — a rim sherd, a base, a wall piece with a similar temper — suggesting that this corner of the settlement served as a place where broken or spent objects were discarded together. Such deposits are rarely random. The clustering of domestic refuse in one location implies a household that managed its waste deliberately, perhaps clearing the living space after a season or following the death of a resident. The artefact, in other words, was not lost; it was placed.',
+      'Conservation work began the moment the object reached the laboratory. Soil was removed with soft brushes under magnification, each grain of sediment carefully collected into labelled bags in case it held botanical or chemical evidence. A consolidant was applied to the cracked base to hold the fragments together without altering their surface. The restored pot now sits upright, its profile nearly complete, its surface a patchwork of original clay and pale stabilising material — visible enough that no future researcher will mistake restoration for original fabric.'
+    ],
+    figCaption: '(Fig. 2.) Clay pot in ashy pit during excavation',
+    leftCaption: '(Fig. 1.) Clay pot in ashy pit during excavation'
+  },
+  {
+    id: 'a3',
+    title: 'STONES THAT SHINE: COLOURS KEPT IN POCKETS',
+    subtitle: 'Mineral pigments and polished pebbles carried as personal treasures.',
+    lead: 'Small, smooth, and chosen with care — mineral pigments, pocket-worn pebbles, and the ancient human habit of keeping beautiful things close.',
+    body: [
+      'Before paint was mixed and before dye was fixed to cloth, colour lived in stone. Certain minerals — ochre, malachite, haematite, azurite — held hues so vivid and so stable that people ground them, carried them, and pressed them directly onto skin, leather, and bone. The stones themselves, before being reduced to powder, were objects of value. Found, chosen, and kept.',
+      'Excavations across dozens of prehistoric sites have recovered small, smoothed pieces of ochre and other pigment minerals from contexts that suggest personal ownership rather than communal storage. They appear near hearths, beside bodies in burials, tucked into the corners of pits. The association is intimate: these were not stockpiled raw materials but carried objects, handled repeatedly until their surfaces wore smooth.',
+      'Colour in the ancient world was not decorative in the modern sense. It carried meaning that was practical, social, and symbolic at once. Red ochre marked the body at ceremonies, protected skin from sun and insects, and distinguished one group from another at a distance. A person who carried a piece of ochre carried, in a sense, a portable identity — a compact record of who they were and where they belonged.',
+      'The range of minerals used as personal pigments was wide. Yellow and red ochres derived from iron oxides were the most widespread, found on every inhabited continent. Green malachite, ground from copper ore, appeared in the Near East and North Africa as both pigment and ornament.',
+      'The line between pigment stone and lucky stone is impossible to draw with certainty. A piece of red haematite might have been used to colour the body, or it might have been carried because its weight, density, and cold smoothness made it satisfying to hold. Both purposes could coexist in the same object without contradiction.',
+      'Children\'s burials offer some of the most revealing evidence. At several Neolithic and Bronze Age sites, small collections of coloured pebbles have been found placed beside the bodies of young children — red, white, yellow, black, occasionally iridescent. No two collections are identical. The selection appears personal, even playful.'
+    ],
+    figCaption: '(Fig. 2.) Ochre pigment stones from burial context',
+    leftCaption: '(Fig. 1.) Mineral pigments recovered from hearth deposit'
+  },
+  {
+    id: 'a4',
+    title: 'PATHS THROUGH THE LAND OF A COMMUNITY',
+    subtitle: 'Ancient trackways and routes worn by generations of shared travel.',
+    lead: 'Movement was not wandering — it was knowledge. The paths a community wore into the land were its memory, its economy, and its shared understanding of the world.',
+    body: [
+      'A path is made by repetition. No single person decides where one will go; it grows from the accumulated decisions of many people walking the same way, season after season, until the ground is packed and the grass stops growing. In this sense, a path is one of the most democratic objects in the archaeological record — a structure built by everyone and owned by no one, its form determined entirely by use.',
+      'Among the objects recovered from the pit, one stood apart from the domestic fragments around it: a cast bronze mask, its surface blackened by age, its features fixed in a grimace that was neither entirely human nor entirely animal. A pair of horns rose from the crown; a ring hung from the lower jaw.',
+      'In landscapes that have remained relatively undisturbed, ancient paths are still visible from the air. Slight depressions in grassland, paler or darker lines in soil, the faint shadow of repeated footfall across a plateau — these traces persist for thousands of years after the last person walked them.',
+      'Not all paths were for daily use. Some routes appear to have been walked only at certain times of year — at the solstice, at the height of the harvest, or at the onset of seasonal migration. The wear pattern on these paths is different: broad and diffuse rather than narrow and deep, suggesting many people walking together.',
+      'Crossroads were spaces of particular social importance. Where two routes met, communities from different directions came into contact. Goods changed hands, information was exchanged, marriages were arranged, disputes were settled. The physical evidence of these meetings — broken pottery, lost ornaments, animal bones from shared meals — often accumulates at junctions and fords.',
+      'Children learned the paths before they learned almost anything else about the land. To be led along a route, to be shown where to step and where to avoid, was one of the earliest forms of education a community could offer. The path was a curriculum: its landmarks, its hazards, and its destinations constituted a body of knowledge that took years to absorb fully.'
+    ],
+    figCaption: '(Fig. 2.) The Anatolian coins',
+    leftCaption: '(Fig. 1.) Bronze apotropaic mask with ring, found in domestic context'
+  },
+  {
+    id: 'a5',
+    title: 'HEARTH AND STORAGE: HOW A HOME WORKED',
+    subtitle: 'Domestic architecture decoded through fire pits and grain stores.',
+    lead: 'A hearth was not simply a fire — it was the centre of a household\'s economy, its warmth, its social life, and its daily rhythm of cooking, eating, and sleeping.',
+    body: [
+      'The simplest domestic structure in the archaeological record is often the most informative. A ring of fire-cracked stones, a patch of reddened earth, a scatter of charcoal and bone — these modest traces define a hearth, and a hearth defines a home.',
+      'Storage was as important as cooking. Grain pits, clay-lined bins, raised platforms, and sealed jars all served to keep food safe from damp, pests, and theft. The location of storage relative to the hearth varied by culture and period, but the principle was constant: surplus must be protected.',
+      'The spatial organisation of a dwelling reveals the social structure within it. In many ancient houses, the hearth occupies a central or semi-central position, with sleeping areas, work areas, and storage zones arranged around it.',
+      'Fire left its mark on everything. The clay floor nearest the hearth is often hardened and discoloured by heat; the walls above are stained with soot. These thermal signatures help archaeologists identify the precise location of fires even when the stones have been robbed or the structure has collapsed.',
+      'Refuse tells its own story. The bones discarded after meals, the broken tools swept into corners, the ash raked out of the hearth and dumped outside the door — each deposit records a moment in the life of the household.',
+      'Some homes were rebuilt on the same spot for generations, each new floor laid over the last. These accumulated layers — sometimes a metre or more deep — create a stratigraphic record of changing habits, technologies, and tastes.'
+    ],
+    figCaption: '(Fig. 2.) Reconstructed hearth with storage pit',
+    leftCaption: '(Fig. 1.) Cross-section of domestic floor layers'
+  },
+  {
+    id: 'a6',
+    title: 'FOOTPRINTS IN DRYING MUD LONG AGO',
+    subtitle: 'Human and animal tracks preserved in ancient river clay.',
+    lead: 'A footprint is perhaps the most intimate trace a person can leave — the shape of a body in motion, pressed into soft ground and then abandoned to time.',
+    body: [
+      'Footprints survive only under specific conditions. The ground must be soft enough to take an impression — wet clay, volcanic ash, damp sand — and then must dry or be buried quickly enough to preserve it before wind, rain, or further traffic erases the mark.',
+      'The most famous ancient footprints are those at Laetoli in Tanzania, where two or possibly three individuals walked across a layer of freshly fallen volcanic ash approximately 3.6 million years ago.',
+      'Closer to the present, footprints have been found in the estuarine muds of the Severn Estuary, on the beaches of Formby in northwest England, and in the dried lakebeds of the American Southwest. Each set tells a different story.',
+      'The study of ancient footprints — ichnology, when applied to trace fossils — uses many of the same techniques as forensic analysis. The length and width of a print can estimate the height and weight of the individual. The depth of the impression indicates speed.',
+      'Animal prints often accompany human ones. At several sites, the tracks of cattle, deer, and dogs appear alongside those of people, sometimes overlapping, sometimes running parallel. These associations help reconstruct the relationship between humans and animals.',
+      'The fragility of footprint sites makes them uniquely vulnerable. Coastal erosion, agricultural ploughing, and construction can destroy in hours what survived for millennia. Many known footprint sites are recorded only in photographs and casts.'
+    ],
+    figCaption: '(Fig. 2.) Cast of preserved child\'s footprint',
+    leftCaption: '(Fig. 1.) Human footprint preserved in hardened river mud'
+  },
+  {
+    id: 'a7',
+    title: 'SEEDS OF PAST HARVESTS',
+    subtitle: 'Charred grains and husks that tell the story of early agriculture.',
+    lead: 'A single charred grain of wheat, no larger than a fingernail, can rewrite the agricultural history of a region — if you know where to look and how to read it.',
+    body: [
+      'Seeds survive in the archaeological record primarily through charring. When grain falls into a fire or is accidentally burned during processing, the organic material carbonises rather than decaying, preserving the shape and surface detail of the original seed.',
+      'The transition from wild to cultivated cereals is visible in the seeds themselves. Wild wheat and barley have brittle rachises — the stems that hold the grains to the ear — which shatter at maturity, scattering the seeds on the ground for natural dispersal.',
+      'Flotation is the standard method for recovering charred plant remains. Soil samples from archaeological deposits are agitated in water; the light organic material — seeds, chaff, charcoal — floats to the surface and is collected in fine sieves.',
+      'The range of crops grown at a site reflects both environmental conditions and cultural choices. Some communities grew a diverse portfolio of cereals, pulses, and oil plants, spreading risk across multiple species. Others focused on a single staple, maximising yield but increasing vulnerability.',
+      'Weed seeds are as informative as crop seeds. The species of weeds that grow in a field depend on soil type, moisture, cultivation method, and season of sowing. By identifying the weed flora, archaeobotanists can reconstruct the conditions under which the crop was grown.',
+      'Storage and processing leave their own signatures. Clean grain — free of chaff and weed seeds — suggests that the crop was fully processed before storage. Mixed assemblages suggest that processing was done as needed, a handful at a time.'
+    ],
+    figCaption: '(Fig. 2.) Charred emmer wheat grains under magnification',
+    leftCaption: '(Fig. 1.) Flotation sample from Neolithic storage pit'
+  },
+  {
+    id: 'a8',
+    title: 'BONES AND RITUALS',
+    subtitle: 'Animal remains that reveal sacrifice, feasting, and spiritual practice.',
+    lead: 'The bones that survive are never the whole story — they are what remains after butchery, consumption, burial, and the slow work of decay have each taken their share.',
+    body: [
+      'Animal bones are among the most abundant finds on archaeological sites, and among the most informative. They record what people ate, how they managed their herds, which species they hunted, and — in some cases — what they believed.',
+      'Butchery marks on bones — cut marks from stone or metal blades, impact fractures from hammers, saw marks from later periods — reveal how animals were processed. The location of these marks indicates which joints were separated.',
+      'Ritual deposits are distinguished from ordinary food waste by their composition and context. A complete skeleton buried in a pit is not the remains of a meal. A skull placed at the entrance to a building is not refuse.',
+      'Age and sex profiles of animal assemblages reveal management strategies. A flock managed for wool will contain many adult females and few young males. A herd managed for meat will show the opposite.',
+      'Wild species in the assemblage indicate hunting activity and the surrounding environment. Deer bones suggest woodland; fish bones indicate proximity to water; the remains of migratory birds can even suggest the season of occupation.',
+      'The condition of bones after burial depends on soil chemistry. Acidic soils dissolve bone quickly, leaving only the most robust elements — teeth, dense long bone shafts — while alkaline or waterlogged conditions can preserve even the most fragile bones.'
+    ],
+    figCaption: '(Fig. 2.) Articulated cattle burial in ritual pit',
+    leftCaption: '(Fig. 1.) Sorted bone assemblage from midden deposit'
+  },
+  {
+    id: 'a9',
+    title: 'FIRE-CRACKED STONES',
+    subtitle: 'Heat-fractured rocks that mark ancient cooking and ceremony.',
+    lead: 'A stone that has been heated in a fire and then plunged into water cracks in a distinctive way — and those cracks can last forever.',
+    body: [
+      'Fire-cracked stones are among the most common and least glamorous finds on archaeological sites. They are exactly what the name suggests: pieces of rock that have been heated to high temperatures and then cooled rapidly, causing them to fracture along internal stress lines.',
+      'The most common interpretation is that these stones were used for cooking. Before the invention of fireproof pottery, the simplest way to heat water was to heat stones in a fire and then drop them into a vessel — a wooden trough, a skin bag, or a pit lined with clay.',
+      'The sheer quantity of fire-cracked stone on some sites is remarkable. Fulachtaí fia — the burnt mounds of Ireland — consist almost entirely of heaps of fire-cracked stone surrounding troughs cut into the ground.',
+      'Experimental archaeology has tested many of these proposals. Volunteers have heated stones in fires and dropped them into water-filled troughs, timing how long it takes to bring the water to a boil. The results are consistent: about 30 minutes using stones heated to around 400°C.',
+      'Not all fire-cracked stones are associated with water. Some appear in the bases of ovens, kilns, and drying racks, where they served as thermal mass — absorbing heat during firing and releasing it slowly afterward.',
+      'The geological source of the stones can be as informative as their use. If the rock type matches local outcrops, the stones were gathered nearby. If it does not, the stones — or the people who carried them — came from elsewhere.'
+    ],
+    figCaption: '(Fig. 2.) Section through fire-cracked stone deposit',
+    leftCaption: '(Fig. 1.) Cluster of heat-fractured sandstone in situ'
+  },
+  {
+    id: 'a10',
+    title: 'WOVEN FROM REEDS',
+    subtitle: 'Basketry and matting preserved in waterlogged and arid conditions.',
+    lead: 'Weaving is older than pottery, older than metallurgy, and older than agriculture — yet its products rarely survive, making every discovery a window into one of humanity\'s earliest crafts.',
+    body: [
+      'Baskets, mats, nets, and traps made from plant fibres are among the most perishable of all human artefacts. Unlike stone, bone, or fired clay, organic fibres decay rapidly under most conditions.',
+      'When they do survive, the detail is often remarkable. Individual stems of reed, willow, or grass can be identified by species. The weaving technique — coiling, twining, plaiting — can be described stitch by stitch.',
+      'The oldest known woven objects date to the Upper Palaeolithic, more than 20,000 years ago, but impressions of woven material on clay surfaces suggest that the craft is far older.',
+      'Functional variety was considerable. Large baskets served for storage and transport. Flat mats covered floors, lined pits, and wrapped the dead. Nets caught fish and trapped birds. The same basic technique served purposes as diverse as architecture and childcare.',
+      'The social significance of basketry is harder to recover but no less real. In many documented cultures, weaving is a gendered activity, taught within families and associated with specific stages of life.',
+      'Modern analysis of ancient woven objects has revealed unexpected complexity. Some baskets were waterproofed with pine resin or bitumen. Others were dyed with plant-based pigments. A few show evidence of deliberate decorative patterns.'
+    ],
+    figCaption: '(Fig. 2.) Detail of coiled basketry preserved in cave deposit',
+    leftCaption: '(Fig. 1.) Waterlogged reed matting from lakeside settlement'
+  },
+  {
+    id: 'a11',
+    title: 'BURIED OFFERINGS',
+    subtitle: 'Intentional deposits placed beneath floors and at boundaries.',
+    lead: 'Not everything buried was meant to be recovered. Some objects were placed in the ground as gifts to forces that could not be seen but were deeply felt.',
+    body: [
+      'The distinction between rubbish and ritual deposit is one of the oldest debates in archaeology. When a complete pot is found at the bottom of a pit, was it placed there deliberately or did it simply fall in?',
+      'Certain categories of deposit are difficult to explain as anything other than deliberate offerings. A bronze axe placed in a bog, far from any settlement. A hoard of gold ornaments buried in a field with no evidence of a dwelling nearby.',
+      'Foundation deposits — objects placed beneath the floors or walls of buildings at the time of construction — are found across cultures and periods. They range from simple to elaborate.',
+      'Boundary deposits mark the edges of territories, fields, and sacred spaces. Objects placed at ditches, walls, hedgerows, and property lines served as both physical markers and symbolic claims. The act of burying something at a boundary was a statement of ownership.',
+      'Water was a particularly favoured medium for offerings. Rivers, springs, lakes, and bogs received enormous quantities of deposited material throughout prehistory. The range of objects is staggering: weapons, jewellery, tools, food, animal and human remains.',
+      'The interpretation of buried offerings has shifted over the decades. Early archaeologists often dismissed them as hoards hidden for safekeeping and never retrieved. Later scholars recognised the deliberate, structured nature of many deposits.'
+    ],
+    figCaption: '(Fig. 2.) Foundation deposit beneath Iron Age roundhouse',
+    leftCaption: '(Fig. 1.) Bronze hoard recovered from wetland context'
+  },
+  {
+    id: 'a12',
+    title: 'THE LAST SETTLEMENT',
+    subtitle: 'Evidence of abandonment and the final days of a community.',
+    lead: 'The end of a settlement is not always violent — sometimes a community simply walks away, leaving behind everything that was too heavy or too broken to carry.',
+    body: [
+      'Abandonment is one of the most archaeologically visible events in the life of a settlement. Unlike the slow accumulation of occupation debris, the moment of leaving often creates a distinctive deposit: a floor left unswept, a hearth left unraked.',
+      'The reasons for abandonment are varied and often impossible to determine from the physical evidence alone. Environmental change, social factors, and economic shifts can each play a role.',
+      'Some settlements were abandoned gradually, their populations thinning over years. Others were abandoned suddenly, their inhabitants fleeing or being forcibly removed. The archaeological signatures of these two processes are different.',
+      'Destruction layers — evidence of fire, collapse, or deliberate demolition — sometimes accompany abandonment, but not always. A building can burn by accident or by design. Deliberate destruction by its own inhabitants is well documented in some cultures.',
+      'Post-abandonment processes alter the evidence in ways that can mislead. Wind and rain erode exposed surfaces. Plants root through floors and walls. Animals burrow into deposits, mixing layers that were originally separate.',
+      'The final days of a settlement are, paradoxically, among the best-preserved periods in its history. Because the last occupation surface is the one closest to the modern ground level, it often yields the most complete picture of how the site looked at a single moment in time.'
+    ],
+    figCaption: '(Fig. 2.) Aerial view of abandoned settlement foundations',
+    leftCaption: '(Fig. 1.) Collapsed roof timbers over final occupation floor'
+  }
+];
+
+// FIX #7: Generate unique per-article image seeds
+function getImg(seed, w, h) {
+  return `https://picsum.photos/seed/${seed}/${w}/${h}`;
+}
+
+const fig1Captions = {
+  a1:  '(Fig. 1.) Sediment core extracted from ancient lakebed',
+  a2:  '(Fig. 2.) Ashy pit before removal of upper fill',
+  a3:  '(Fig. 1.) Ochre and haematite nodules in situ at hearth edge',
+  a4:  '(Fig. 1.) Hollow-way trackway eroded into hillside slope',
+  a5:  '(Fig. 1.) Cross-section through domestic floor sequence',
+  a6:  '(Fig. 1.) Human footprint preserved in hardened river mud',
+  a7:  '(Fig. 1.) Flotation residue from Neolithic storage pit',
+  a8:  '(Fig. 1.) Sorted faunal assemblage from midden deposit',
+  a9:  '(Fig. 1.) Cluster of heat-fractured sandstone in situ',
+  a10: '(Fig. 1.) Waterlogged reed matting at point of discovery',
+  a11: '(Fig. 1.) Bronze hoard recovered from wetland context',
+  a12: '(Fig. 1.) Collapsed roof timbers over final occupation floor'
+};
+const fig2Captions = {
+  a1:  '(Fig. 2.) Pollen grains under scanning electron microscopy',
+  a2:  '(Fig. 2.) Clay pot in ashy pit, plan view during excavation',
+  a3:  '(Fig. 2.) Ground ochre pigment stones from burial context',
+  a4:  '(Fig. 2.) Selection of Anatolian bronze coins post-cleaning',
+  a5:  '(Fig. 2.) Reconstructed hearth with associated storage pit',
+  a6:  '(Fig. 2.) Cast of preserved child footprint, lateral view',
+  a7:  '(Fig. 2.) Charred emmer wheat grains under magnification',
+  a8:  '(Fig. 2.) Articulated cattle skeleton in ritual pit',
+  a9:  '(Fig. 2.) Section through fire-cracked stone deposit',
+  a10: '(Fig. 2.) Detail of coiled basketry weave, preserved in cave',
+  a11: '(Fig. 2.) Foundation deposit beneath Iron Age roundhouse',
+  a12: '(Fig. 2.) Aerial view of abandoned settlement foundations'
+};
+const fig3Captions = {
+  a1:  '(Fig. 3.) Stratigraphic column showing pollen zone boundaries',
+  a2:  '(Fig. 3.) Ceramic vessels from the excavation assemblage, nos. 1-19',
+  a3:  '(Fig. 3.) Ochre application marks on polished bone surface',
+  a4:  '(Fig. 3.) Coin hoard distribution across excavation grid',
+  a5:  '(Fig. 3.) Reconstructed hearth plan showing fire-spot locations',
+  a6:  '(Fig. 3.) Footprint trackway exposed over 4 m, plan view',
+  a7:  '(Fig. 3.) Charred grain density map within storage pit',
+  a8:  '(Fig. 3.) Bone density distribution across midden deposit',
+  a9:  '(Fig. 3.) Fire-cracked rock cluster viewed from above',
+  a10: '(Fig. 3.) Basketry weave pattern at 10x magnification',
+  a11: '(Fig. 3.) Foundation trench section, north-facing face',
+  a12: '(Fig. 3.) Landscape overview of abandoned settlement area'
+};
+const fig4Captions = {
+  a1:  '(Fig. 4.) Pollen frequency diagram by sediment depth',
+  a2:  '(Fig. 4.) Vessel reconstruction stages, pre- and post-conservation',
+  a3:  '(Fig. 4.) Full pigment palette recovered from burial assemblage',
+  a4:  '(Fig. 4.) Obverse and reverse detail of selected coin types',
+  a5:  '(Fig. 4.) Animal bone assemblage recovered from pit fill',
+  a6:  '(Fig. 4.) Footprint cast after stabilisation and conservation',
+  a7:  '(Fig. 4.) Identification plate: emmer and einkorn grain comparison',
+  a8:  '(Fig. 4.) Cattle skeleton articulation and element diagram',
+  a9:  '(Fig. 4.) Thermal alteration stages of sandstone under heat',
+  a10: '(Fig. 4.) Full basketry fragment before consolidation treatment',
+  a11: '(Fig. 4.) Small finds catalogue from foundation deposit',
+  a12: '(Fig. 4.) Ground-level survey transect across abandoned site'
+};
+const articleQuotes = {
+  a1:  { text: '"Pollen does not lie. It records the world as it was — the trees, the clearings, the crops — long after every other witness has gone."', author: 'Dr. Anna Voss, palynologist' },
+  a2:  { text: '"An artefact without context is just an object. With context it becomes a story — of hands, of meals, of everything ordinary that once filled a life."', author: 'Dr. James Hartley, ceramic specialist' },
+  a3:  { text: '"To carry a piece of ochre was to carry identity. In a world without writing, colour was language."', author: 'Prof. Yael Oron, prehistoric materials' },
+  a4:  { text: '"A path is the most democratic monument ever made — built by everyone, owned by no one, shaped entirely by need."', author: 'Dr. Sarah Moor, landscape archaeologist' },
+  a5:  { text: '"The hearth was not just a source of heat — it was the centre of social life, the place where decisions were made and stories told."', author: 'Dr. Luca Ferretti, zooarchaeologist' },
+  a6:  { text: '"A footprint lasts only seconds in soft ground. That one survived thousands of years is a reminder of how much the past is pure chance."', author: 'Dr. R. Albrecht, geoarchaeologist' },
+  a7:  { text: '"Seeds are the most intimate archive we have. They record not just what people ate, but what they chose to keep, to store, and to plant again."', author: 'Dr. M. Nakamura, archaeobotanist' },
+  a8:  { text: '"Middens are the unconscious autobiography of a community — every meal, every broken tool, every discarded thing that once had value."', author: 'Prof. C. Rhodes, environmental archaeologist' },
+  a9:  { text: '"Fire-cracked stone is humble evidence, but it tells a direct story: here someone was warm, here someone cooked, here life happened."', author: 'Dr. T. Bergmann, lithic analyst' },
+  a10: { text: '"Basketry is almost never preserved. When it is, we are seeing not just craft but intelligence — a complete technology made from plants and patience."', author: 'Dr. E. Sousa, organic materials specialist' },
+  a11: { text: '"A foundation deposit is an act of hope — a gift placed in the ground so that what is built above it will endure."', author: 'Dr. P. Lindqvist, ritual archaeology' },
+  a12: { text: '"The last floor is always the most complete. When people leave, they leave everything behind. In abandonment, the past is perfectly preserved."', author: 'Dr. K. OBrien, settlement archaeology' }
+};
+articles.forEach((a, i) => {
+  const id = a.id;
+  const q = articleQuotes[id];
+  a.pics = [
+    { type: 'img',   src: `assets/${id}/pic1.png`, caption: fig1Captions[id] },
+    { type: 'quote', quote: q.text, author: q.author, avatar: `assets/${id}/avatar.png` },
+    { type: 'img',   src: `assets/${id}/pic3.png`, caption: fig3Captions[id] },
+    { type: 'img',   src: `assets/${id}/pic4.png`, caption: fig4Captions[id] }
+  ];
+  a.thumb = `assets/${id}/thumb.png`;
+  a.fig2  = `assets/${id}/fig2.png`;
+  a.figCaption = fig2Captions[id];
+});
+
+let activeIndex = 1; // a2 default
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let isAnimating = false;
+const motionConfig = {
+  duration: prefersReducedMotion ? 0 : 0.46,
+  subtleDuration: prefersReducedMotion ? 0 : 0.34,
+  stagger: prefersReducedMotion ? 0 : 0.06,
+  ease: prefersReducedMotion ? 'none' : 'power2.out',
+  panelEase: prefersReducedMotion ? 'none' : 'power2.inOut'
+};
+
+// ==================== BUILD NAV ====================
+const navBar = document.getElementById('navBar');
+articles.forEach((a, i) => {
+  const card = document.createElement('div');
+  card.className = 'nav-card' + (i === activeIndex ? ' active' : '');
+  card.dataset.index = i;
+  card.innerHTML = `
+    <div class="card-title">${a.title}</div>
+    <div class="card-subtitle">${a.subtitle}</div>
+    <span class="card-explore">Explore</span>
+    <img class="card-thumb" src="${a.thumb}" alt="">
+    <div class="card-bottom-border"></div>
+  `;
+  card.addEventListener('click', () => switchArticle(i));
+  navBar.appendChild(card);
+});
+
+// ==================== BUILD ARTICLE PANELS ====================
+const rightCol = document.getElementById('rightCol');
+const panels = [];
+
+articles.forEach((a, i) => {
+  const panel = document.createElement('div');
+  panel.className = 'article-panel' + (i === activeIndex ? ' active-panel' : '');
+  panel.style.zIndex = i === activeIndex ? 2 : 1;
+
+  // FIX #5: Half-width layout
+  const firstParas = a.body.slice(0, 3);
+  let firstParasHTML = '';
+  firstParas.forEach(p => { firstParasHTML += `<p>${p}</p>`; });
+
+  const fullWidthPara = a.body[3] || '';
+
+  const remainingParas = a.body.slice(4);
+  let remainingHTML = '';
+  remainingParas.forEach(p => { remainingHTML += `<p>${p}</p>`; });
+
+  panel.innerHTML = `
+  <div class="article-inner">
+    <div class="article-headline">${a.title}</div>
+    <div class="article-lead">${a.lead}</div>
+    <div class="article-body-section">
+      <div class="text-col">${firstParasHTML}</div>
+      <div class="article-fig2">
+        <img src="${a.fig2}" alt="Fig 2">
+        <div class="fig-caption">${a.figCaption}</div>
+      </div>
+    </div>
+    <div class="article-body-full"><p>${fullWidthPara}</p></div>
+    <div class="article-body-remaining">${remainingHTML}</div>
+  </div>
+`;
+
+  rightCol.appendChild(panel);
+  panels.push(panel);
+
+  panel.addEventListener('scroll', () => updateLeftImages(i));
+});
+
+// ==================== LEFT IMAGES ====================
+const leftImageStack = document.getElementById('leftImageStack');
+const leftCaption = document.getElementById('leftCaption');
+
+function buildLeftImages(index) {
+  leftImageStack.innerHTML = '';
+  const a = articles[index];
+  a.pics.forEach((pic, pi) => {
+    if (pic.type === 'quote') {
+      const slide = document.createElement('div');
+      slide.className = 'left-quote-slide' + (pi === 0 ? ' active' : '');
+      slide.innerHTML = `
+        <img class="quote-avatar" src="${pic.avatar}" alt="avatar">
+        <div class="quote-text">${pic.quote}</div>
+        <div class="quote-author">${pic.author}</div>
+      `;
+      leftImageStack.appendChild(slide);
+    } else {
+      const img = document.createElement('img');
+      img.src = pic.src;
+      img.alt = `Fig ${pi + 1}`;
+      if (pi === 0) img.classList.add('active');
+      leftImageStack.appendChild(img);
+    }
+  });
+  const firstPic = a.pics[0];
+  if (firstPic.type === 'img') {
+    leftCaption.textContent = firstPic.caption || '';
+    leftCaption.style.visibility = 'visible';
+  } else {
+    leftCaption.textContent = '';
+    leftCaption.style.visibility = 'hidden';
+  }
+}
+
+function updateLeftImages(index) {
+  if (index !== activeIndex) return;
+  const panel = panels[index];
+  const scrollTop = panel.scrollTop;
+  const scrollHeight = panel.scrollHeight - panel.clientHeight;
+  const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+
+  let picIndex;
+  if (progress < 0.25) picIndex = 0;
+  else if (progress < 0.50) picIndex = 1;
+  else if (progress < 0.75) picIndex = 2;
+  else picIndex = 3;
+
+  const items = leftImageStack.querySelectorAll(':scope > img, :scope > .left-quote-slide');
+  items.forEach((el, pi) => el.classList.toggle('active', pi === picIndex));
+
+  const pic = articles[index].pics[picIndex];
+  if (pic.type === 'quote') {
+    leftCaption.textContent = '';
+    leftCaption.style.visibility = 'hidden';
+  } else {
+    leftCaption.textContent = pic.caption || '';
+    leftCaption.style.visibility = 'visible';
+  }
+}
+
+// ==================== ARTICLE SWITCHING ====================
+function switchArticle(newIndex) {
+  if (newIndex === activeIndex || isAnimating) return;
+  isAnimating = true;
+
+  const currentPanel = panels[activeIndex];
+  const nextPanel = panels[newIndex];
+  const goingForward = newIndex > activeIndex;
+  const exitX = '100%';
+  const enterX = goingForward ? '100%' : '-100%';
+
+  panels.forEach((panel, index) => {
+    if (index !== activeIndex && index !== newIndex) {
+      panel.classList.remove('active-panel', 'under-panel');
+      panel.style.visibility = 'hidden';
+      panel.style.pointerEvents = 'none';
+    }
+    panel.style.zIndex = 1;
+    gsap.set(panel, { clearProps: 'x' });
+  });
+
+  nextPanel.classList.remove('active-panel');
+  nextPanel.classList.add('under-panel');
+  nextPanel.style.visibility = 'visible';
+  nextPanel.style.pointerEvents = 'none';
+  nextPanel.style.zIndex = 1;
+  nextPanel.scrollTop = 0;
+  currentPanel.style.zIndex = 2;
+
+  const nextItems = nextPanel.querySelectorAll('.article-headline, .article-lead, .article-body-section, .article-body-full, .article-body-remaining');
+  gsap.set(nextItems, { opacity: 0, x: -28 });
+  gsap.set(nextPanel, { x: 0, scale: 0.98, y: 0, autoAlpha: 1 });
+  gsap.set(currentPanel, { autoAlpha: 1, x: 0, y: 0, scale: 1 });
+
+  // — ЛЕВАЯ КАРТИНКА: уходит в начале перехода —
+  gsap.to(leftImageStack, { opacity: 0, y: -8, duration: 0.28, ease: 'power2.inOut' });
+  gsap.to(leftCaption, { opacity: 0, duration: 0.18 });
+
+  const timeline = gsap.timeline({
+    defaults: { duration: motionConfig.subtleDuration, ease: motionConfig.ease }
+  });
+
+  timeline
+    .to(currentPanel, { x: exitX, scale: 0.98, autoAlpha: 0.92, duration: motionConfig.duration, ease: motionConfig.panelEase }, 0)
+    .to(nextPanel, { scale: 1, duration: motionConfig.duration * 0.9, ease: motionConfig.ease }, 0)
+    .to(nextItems, { x: 0, opacity: 1, stagger: motionConfig.stagger, duration: motionConfig.subtleDuration, ease: 'power2.out' }, 0.22)
+    // — ЛЕВАЯ КАРТИНКА: появляется в середине перехода слева направо —
+    .call(() => {
+      buildLeftImages(newIndex);
+      gsap.fromTo(leftImageStack,
+        { opacity: 0, x: -28 },
+        { opacity: 1, x: 0, duration: 0.45, ease: 'power2.out' }
+      );
+      gsap.fromTo(leftCaption,
+        { opacity: 0, x: -28 },
+        { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out', delay: 0.25 }
+      );
+    }, null, 0.22)
+    .set(currentPanel, { visibility: 'hidden', pointerEvents: 'none', x: 0 }, '+=0');
+
+  timeline.eventCallback('onComplete', () => {
+    currentPanel.classList.remove('active-panel');
+    currentPanel.style.zIndex = 1;
+    nextPanel.classList.remove('under-panel');
+    nextPanel.classList.add('active-panel');
+    nextPanel.style.zIndex = 2;
+    nextPanel.style.visibility = 'visible';
+    nextPanel.style.pointerEvents = 'auto';
+    activeIndex = newIndex;
+    updateNavHighlight();
+    isAnimating = false;
+  });
+}
+
+function updateNavHighlight() {
+  const cards = navBar.querySelectorAll('.nav-card');
+  cards.forEach((card, i) => {
+    card.classList.toggle('active', i === activeIndex);
+  });
+  cards[activeIndex].scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+}
+
+// ==================== INIT ====================
+buildLeftImages(activeIndex);
+updateNavHighlight();
+
+const initialRevealTargets = [navBar, document.querySelector('.logo'), document.querySelector('.menu-icon'), document.querySelector('.left-image-stack'), leftCaption];
+gsap.set(initialRevealTargets, { autoAlpha: 0, y: 14 });
+
+const articleItems = panels[activeIndex].querySelectorAll('.article-headline, .article-lead, .article-body-section, .article-body-full, .article-body-remaining');
+gsap.set(articleItems, { autoAlpha: 0, y: 20 });
+
+const initialTimeline = gsap.timeline({ defaults: { duration: prefersReducedMotion ? 0 : 0.5, ease: prefersReducedMotion ? 'none' : 'power3.out' } });
+initialTimeline
+  .to(navBar, { autoAlpha: 1, y: 0 })
+  .to('.logo', { autoAlpha: 1, y: 0 }, '-=0.36')
+  .to('.menu-icon', { autoAlpha: 1, y: 0 }, '-=0.38')
+  .to('.left-image-stack', { autoAlpha: 1, y: 0 }, '-=0.4')
+  .to(leftCaption, { autoAlpha: 1, y: 0 }, '-=0.32')
+  .to(articleItems, { autoAlpha: 1, y: 0, stagger: 0.06 }, '-=0.4');
+</script>
+</body>
+</html>
